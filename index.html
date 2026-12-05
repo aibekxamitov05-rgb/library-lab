@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Шағын онлайн-кітапхана: 10–15 апта</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>📚 Шағын онлайн-кітапхана</h1>
+  <p>10–15 апта зертханалық стенді · Ақпараттық жүйелер мен программалау технологияларын әзірлеу әдіснамасы</p>
+</header>
+
+<nav id="tabs">
+  <button data-tab="w10" class="active">10 · CI/CD</button>
+  <button data-tab="w11">11 · Қауіпсіздік</button>
+  <button data-tab="w12">12 · SQLi / XSS</button>
+  <button data-tab="w13">13 · Scrum</button>
+  <button data-tab="w14">14 · Backlog / Jira</button>
+  <button data-tab="w15">15 · Рефакторинг</button>
+</nav>
+
+<main>
+
+<!-- ================= 10-АПТА ================= -->
+<section id="w10" class="tab active">
+  <h2>10-апта. CI/CD</h2>
+
+  <div class="card">
+    <h3>Осы сайттың деплой статусы</h3>
+    <p id="buildInfo"></p>
+    <p id="badge"></p>
+  </div>
+
+  <div class="card">
+    <h3>Конвейер схемасы</h3>
+    <div class="pipeline">
+      <div class="step">1. git push</div>
+      <div class="step">2. Checkout</div>
+      <div class="step">3. Тексеру (CI)</div>
+      <div class="step">4. Артефакт</div>
+      <div class="step">5. Deploy (CD)</div>
+    </div>
+    <button id="runPipeline">▶ Конвейерді көрсету (анимация)</button>
+    <p class="muted">Бұл түйме тек принципті түсіндіреді (симуляция). Нақты орындалу GitHub-тағы <b>Actions</b> вкладкасында көрінеді.</p>
+    <pre id="pipelineLog">Журнал бос.</pre>
+  </div>
+
+  <div class="card">
+    <h3>Деплой қадамдары</h3>
+    <ol>
+      <li>GitHub-та репозиторий ашу.</li>
+      <li>Файлдарды <code>main</code> тармағына жүктеу.</li>
+      <li><b>Settings → Pages → Source: GitHub Actions</b> таңдау.</li>
+      <li><code>.github/workflows/deploy.yml</code> файлы автоматты іске қосылады.</li>
+      <li><b>Actions</b> вкладкасында жасыл белгіні күтіп, сайт сілтемесін ашу.</li>
+    </ol>
+  </div>
+
+  <details class="notes" open>
+    <summary>🎓 Қорғауға конспект</summary>
+    <ul>
+      <li><b>CI (үздіксіз интеграция)</b>: әр өзгеріс репозиторийге түскенде автоматты тексеріледі.</li>
+      <li><b>CD (үздіксіз жеткізу / орналастыру)</b>: тексеруден өткен код автоматты жарияланады.</li>
+      <li><b>Workflow</b> — YAML файл; ішінде <b>job</b>, job ішінде <b>step</b> болады.</li>
+      <li>Бұл жобада тексеру қадамы JavaScript синтаксисін тексереді. Қате болса, деплой тоқтайды, ескі сайт сақталады.</li>
+    </ul>
+    <p><b>Тірі көрсету:</b> GitHub-та бір мәтінді өзгертіп commit жасаңыз → Actions ашыңыз → сайтты жаңартып, жоғарыдағы commit нөмірі өзгергенін көрсетіңіз.</p>
+  </details>
+</section>
+
+<!-- ================= 11-АПТА ================= -->
+<section id="w11" class="tab">
+  <h2>11-апта. Қауіпсіздік шаралары</h2>
+
+  <div class="grid">
+    <form class="card" id="authForm">
+      <h3>Кіру / Тіркелу</h3>
+      <label>Логин <input id="login" autocomplete="username" required minlength="3"></label>
+      <label>Пароль (кемінде 8 таңба) <input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
+      <div class="row">
+        <button type="submit" value="register">Тіркелу</button>
+        <button type="submit" value="login">Кіру</button>
+        <button type="button" id="logout" class="secondary">Шығу</button>
+      </div>
+      <p id="authMsg" class="msg" role="status"></p>
+    </form>
+
+    <div class="card">
+      <h3>🔒 Жабық оқырман бөлмесі</h3>
+      <button id="openRoom">Бөлмеге кіру</button>
+      <p id="roomMsg" class="msg" role="status"></p>
+      <div id="room" hidden>
+        <p>Қош келдіңіз, <b id="roomUser"></b>!</p>
+        <ul>
+          <li>Сирек қор: «Алгоритмдер тарихы» (оқу нұсқасы)</li>
+          <li>Магистрлік диссертациялар каталогы</li>
+          <li>Жеке оқу тізімі</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>«Дерекқорда» не сақталған? (localStorage)</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Логин</th><th>Тұз (salt)</th><th>SHA-256 (salt + пароль)</th></tr></thead>
+      <tbody id="usersTable"></tbody>
+    </table></div>
+    <button id="clearUsers" class="secondary">Барлық қолданушыны өшіру</button>
+  </div>
+
+  <details class="notes" open>
+    <summary>🎓 Қорғауға конспект</summary>
+    <ul>
+      <li>Пароль ашық түрде сақталмайды, тек оның <b>хэші</b> сақталады. Хэштен парольді тікелей кері қайтару мүмкін емес.</li>
+      <li><b>Salt</b> — әр қолданушыға кездейсоқ мән: бірдей парольдердің хэші әртүрлі болады.</li>
+      <li>Кірген кезде енгізілген пароль қайта хэштеліп, сақталған хэшпен салыстырылады.</li>
+      <li><b>Шектеуі:</b> бұл оқу демосы. Браузердегі тексеруді DevTools арқылы айналып өтуге болады. Нақты жүйеде тексеру серверде жасалады, ал SHA-256 орнына баяу алгоритм (Argon2, bcrypt, PBKDF2), HTTPS және әрекет санын шектеу қолданылады.</li>
+    </ul>
+    <p><b>Тірі көрсету:</b> кірмей «Бөлмеге кіру» басыңыз → тіркеліңіз → хэшті көрсетіңіз → кіріп, бөлмені ашыңыз. Бірдей парольмен екі қолданушы тіркеп, хэштері бөлек екенін көрсетіңіз.</p>
+  </details>
+</section>
+
+<!-- ================= 12-АПТА ================= -->
+<section id="w12" class="tab">
+  <h2>12-апта. SQL Injection және XSS қорғанысы</h2>
+
+  <div class="card">
+    <button id="shield" class="shield on" aria-pressed="true">🛡️ Қорғаныс ҚОСУЛЫ</button>
+    <p class="muted">Ауыстырғыш төмендегі екі формаға да әсер етеді.</p>
+  </div>
+
+  <form class="card" id="searchForm">
+    <h3>🔎 Кітап іздеу (SQL Injection)</h3>
+    <label>Кітаптың толық атауы <input id="query" placeholder="Абай жолы"></label>
+    <div class="row">
+      <button type="submit">Іздеу</button>
+      <button type="button" class="secondary" data-fill="query" data-value="Абай жолы">Қалыпты сұрау</button>
+      <button type="button" class="secondary" data-fill="query" data-value="' OR '1'='1">Шабуыл: ' OR '1'='1</button>
+    </div>
+    <p>Дерекқорға кететін сұрау:</p>
+    <pre id="sql">—</pre>
+    <p id="searchMsg" class="msg" role="status"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Атауы</th><th>Авторы</th><th>Қолжетімділік</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table></div>
+    <p class="muted">Серверсіз сайт болғандықтан, дерекқор JavaScript-те имитацияланған. Ол тек осы демодағы сұрауларды түсінеді.</p>
+  </form>
+
+  <form class="card" id="commentForm">
+    <h3>💬 Пікір қалдыру (XSS)</h3>
+    <label>Пікір <textarea id="comment" rows="3"></textarea></label>
+    <div class="row">
+      <button type="submit">Жариялау</button>
+      <button type="button" class="secondary" data-fill="comment" data-value='<script>alert("XSS")</script>'>Шабуыл мысалы</button>
+      <button type="button" class="secondary" id="clearComments">Тазарту</button>
+    </div>
+    <p id="commentMsg" class="msg" role="status"></p>
+    <div id="comments"></div>
+    <p class="muted">Осал нұсқа оқшауланған <code>iframe sandbox</code> ішінде орындалады: скрипт шынымен іске қосылады, бірақ негізгі сайт пен оның деректеріне қол жеткізе алмайды.</p>
+  </form>
+
+  <details class="notes" open>
+    <summary>🎓 Қорғауға конспект</summary>
+    <ul>
+      <li><b>SQL Injection</b>: қолданушы мәтіні сұрауға жай жабыстырылса, ол сұраудың логикасын өзгертеді. <code>'1'='1'</code> әрқашан ақиқат, сондықтан жабық жазбалар да шығады.</li>
+      <li><b>Қорғаныс</b>: параметрленген сұрау (prepared statement). Код пен дерек бөлек жіберіледі.</li>
+      <li><b>XSS</b>: қолданушы мәтіні HTML ретінде қойылса, бөтен скрипт басқа адамның браузерінде орындалады.</li>
+      <li><b>Қорғаныс</b>: <code>textContent</code> немесе экрандау, қосымша Content Security Policy және HttpOnly cookie.</li>
+    </ul>
+    <p><b>Тірі көрсету:</b> қорғанысты өшіріп, екі шабуылды жіберіңіз → қайта қосып, дәл соларды қайталаңыз.</p>
+  </details>
+</section>
+
+<!-- ================= 13-АПТА ================= -->
+<section id="w13" class="tab">
+  <h2>13-апта. Scrum әдісі</h2>
+
+  <div class="card">
+    <h3>Рөлдер</h3>
+    <div class="scroll"><table>
+      <tr><th>Рөл</th><th>Кім</th><th>Жауапкершілігі</th></tr>
+      <tr><td>Product Owner</td><td>Айгерім</td><td>Өнім құндылығы, Product Backlog басымдықтары</td></tr>
+      <tr><td>Scrum Master</td><td>Данияр</td><td>Scrum-ның дұрыс жүруі, кедергілерді жою</td></tr>
+      <tr><td>Developers</td><td>Нұрлан, Әсел, Тимур</td><td>Жоспарлау, әзірлеу, тестілеу, сапалы инкремент</td></tr>
+    </table></div>
+    <p class="muted">Есімдер шартты. Өз тобыңыздың есімдерін index.html ішінде ауыстырыңыз.</p>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Спринт мақсаты (Sprint 1, 2 апта)</h3>
+    <p>Оқырман тіркеліп, кітапты іздеп, пікір қалдыра алатын және сайт автоматты жарияланатын жұмыс нұсқасын шығару.</p>
+  </div>
+
+  <div class="card">
+    <h3>Daily Stand-up (15 минут)</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Қатысушы</th><th>Кеше</th><th>Бүгін</th><th>Кедергі</th></tr></thead>
+      <tbody id="daily">
+        <tr><td>Нұрлан</td><td>Кіру формасын жасады</td><td>Пароль хэштеу</td><td>Жоқ</td></tr>
+        <tr><td>Әсел</td><td>Іздеу дизайны</td><td>Іздеу логикасы</td><td>Кітаптар тізімі толық емес</td></tr>
+        <tr><td>Тимур</td><td>Репозиторий ашты</td><td>deploy.yml жазу</td><td>Pages баптауы</td></tr>
+      </tbody>
+    </table></div>
+    <form id="dailyForm" class="row">
+      <input name="who" placeholder="Қатысушы" required>
+      <input name="yesterday" placeholder="Кеше" required>
+      <input name="today" placeholder="Бүгін" required>
+      <input name="block" placeholder="Кедергі">
+      <button>Қосу</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Sprint Review және Retrospective</h3>
+    <div class="scroll"><table>
+      <tr><th>Кездесу</th><th>Сұрақ</th><th>Нәтиже (үлгі)</th></tr>
+      <tr><td>Review</td><td>Не дайын болды?</td><td>Тіркелу, іздеу, пікір көрсетілді</td></tr>
+      <tr><td>Review</td><td>Стейкхолдер пікірі</td><td>Жанр бойынша сүзгі қажет</td></tr>
+      <tr><td>Retrospective</td><td>Не жақсы болды?</td><td>Автодеплой уақыт үнемдеді</td></tr>
+      <tr><td>Retrospective</td><td>Не қиын болды?</td><td>Тапсырмалар тым ірі болды</td></tr>
+      <tr><td>Retrospective</td><td>Нені өзгертеміз?</td><td>Тапсырманы 1 күндік бөліктерге бөлу</td></tr>
+    </table></div>
+  </div>
+
+  <details class="notes" open>
+    <summary>🎓 Қорғауға конспект</summary>
+    <ul>
+      <li>Scrum — жұмысты қысқа <b>спринттерге</b> (1 айдан аспайды) бөлетін икемді фреймворк.</li>
+      <li>Оқиғалар: Sprint, Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective.</li>
+      <li>Артефактілер: Product Backlog, Sprint Backlog, Increment.</li>
+      <li>Review өнімді талқылайды, Retrospective топтың жұмыс тәсілін талқылайды.</li>
+      <li>«Кеше / бүгін / кедергі» — кең тараған формат, бірақ Scrum Guide оны міндеттемейді.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ================= 14-АПТА ================= -->
+<section id="w14" class="tab">
+  <h2>14-апта. Backlog, Sprint, Jira</h2>
+
+  <form class="card row" id="taskForm">
+    <input id="taskTitle" placeholder="Жаңа тапсырма" required maxlength="80">
+    <button>Backlog-қа қосу</button>
+    <button type="button" id="resetBoard" class="secondary">Бастапқы күйге</button>
+  </form>
+
+  <div id="board" class="board"></div>
+
+  <div class="card">
+    <h3>Jira-да қайталап салу</h3>
+    <ol>
+      <li>atlassian.com сайтында тегін Jira Cloud аккаунтын ашыңыз.</li>
+      <li><b>Spaces → Create space</b> → <b>Scrum</b> үлгісі → <b>Team-managed</b> (бұрын «space» орнына «project» делінген).</li>
+      <li><b>Backlog</b> бөлімінде осы тақтадағы тапсырмаларды work item ретінде қосыңыз.</li>
+      <li><b>Create sprint</b> басып, тапсырмаларды спринтке сүйреңіз → <b>Start sprint</b>.</li>
+      <li><b>Board</b> бөлімінде To Do → In Progress → Done бағандарымен жылжытыңыз, соңында <b>Complete sprint</b>.</li>
+    </ol>
+  </div>
+
+  <details class="notes" open>
+    <summary>🎓 Қорғауға конспект</summary>
+    <ul>
+      <li><b>Product Backlog</b> — өнімге керек нәрселердің реттелген тізімі.</li>
+      <li><b>Sprint Backlog</b> — спринт мақсаты, таңдалған тапсырмалар және орындау жоспары.</li>
+      <li>Тақта жұмыстың күйін бәріне көрінетін етеді (ашықтық).</li>
+      <li>Jira — backlog, спринт және тақтаны басқаратын құрал.</li>
+    </ul>
+    <p><b>Тірі көрсету:</b> тапсырма қосыңыз → үш баған арқылы «Бітті»-ге дейін жылжытыңыз → бетті жаңартып, күйі сақталғанын көрсетіңіз.</p>
+  </details>
+</section>
+
+<!-- ================= 15-АПТА ================= -->
+<section id="w15" class="tab">
+  <h2>15-апта. Рефакторинг және код сапасы</h2>
+
+  <div class="grid">
+    <div class="card bad">
+      <h3>❌ Дейін</h3>
+      <pre id="badCode"></pre>
+    </div>
+    <div class="card good">
+      <h3>✅ Кейін</h3>
+      <pre id="goodCode"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <button id="compare">▶ Екі кодты да орындау</button>
+    <div class="grid">
+      <pre id="badOut">Дейін: —</pre>
+      <pre id="goodOut">Кейін: —</pre>
+    </div>
+    <p id="compareMsg" class="msg" role="status"></p>
+  </div>
+
+  <div class="card">
+    <h3>Айырмашылықтар</h3>
+    <div class="scroll"><table>
+      <tr><th>Мәселе</th><th>Дейін</th><th>Кейін</th></tr>
+      <tr><td>Атаулар</td><td>f, d, a, x</td><td>buildReport, books, formatBook</td></tr>
+      <tr><td>Қайталау (DRY)</td><td>Бір код үш рет көшірілген</td><td>Бір функция</td></tr>
+      <tr><td>«Сиқырлы» мәндер</td><td>1, 2, 3 түсініксіз</td><td>GENRES сөздігі</td></tr>
+      <tr><td>Жауапкершілік</td><td>Бәрі бір функцияда</td><td>Әр функция бір іс атқарады</td></tr>
+      <tr><td>Өзгерту</td><td>Үш жерді түзету керек</td><td>Бір жерді түзету жеткілікті</td></tr>
+    </table></div>
+  </div>
+
+  <details class="notes" open>
+    <summary>🎓 Қорғауға конспект</summary>
+    <ul>
+      <li><b>Рефакторинг</b> — кодтың сыртқы әрекетін өзгертпей, ішкі құрылымын жақсарту.</li>
+      <li>Принциптер: түсінікті атау, DRY, бір функция — бір жауапкершілік.</li>
+      <li>Нәтиженің өзгермегенін тест немесе салыстыру арқылы тексереді.</li>
+    </ul>
+    <p><b>Тірі көрсету:</b> түймені басып, екі нәтиженің бірдей екенін көрсетіңіз.</p>
+  </details>
+</section>
+
+</main>
+
+<footer>Оқу жобасы · HTML, CSS, JavaScript</footer>
+
+<script src="js/build-info.js"></script>
+<script src="js/main.js"></script>
+<script src="js/week10.js"></script>
+<script src="js/week11.js"></script>
+<script src="js/week12.js"></script>
+<script src="js/week13.js"></script>
+<script src="js/week14.js"></script>
+<script src="js/week15.js"></script>
+</body>
+</html>
